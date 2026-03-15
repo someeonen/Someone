@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>Happy Birthday!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;400;600&family=Courier+Prime&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+            position: relative;
+            min-height: 100vh;
+            touch-action: manipulation;
+        }
+        
+        .page {
+            display: none;
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+        }
+        
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Access Denied Page */
+        #access-denied {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .lock-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+        
+        /* Countdown Page */
+        #countdown-page {
+            background-image: url('https://images.unsplash.com/photo-1530103862676-de3c9da59af7?w=1920');
+        }
+        
+        .falling-gifts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        
+        .gift {
+            position: absolute;
+            font-size: 20px;
+            animation: fall linear infinite;
+            opacity: 0.8;
+        }
+        
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0.3;
+            }
+        }
+        
+        .birthday-text {
+            font-family: 'Dancing Script', cursive;
+            font-size: 48px;
+            color: #fff;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+            animation: glow 2s ease-in-out infinite alternate;
+            z-index: 10;
+            text-align: center;
+            padding: 0 20px;
+        }
+        
+        @keyframes glow {
+            from { text-shadow: 3px 3px 6px rgba(0,0,0,0.5), 0 0 20px #ff6b9d; }
+            to { text-shadow: 3px 3px 6px rgba(0,0,0,0.5), 0 0 40px #ff6b9d, 0 0 60px #ff6b9d; }
+        }
+        
+        .countdown-container {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 30px;
+            z-index: 10;
+        }
+        
+        .countdown {
+            display: flex;
+            gap: 15px;
+            color: white;
+        }
+        
+        .time-unit {
+            text-align: center;
+        }
+        
+        .time-unit span {
+            display: block;
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .time-unit label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+        
+        .click-btn {
+            position: absolute;
+            bottom: 60px;
+            padding: 15px 40px;
+            font-size: 20px;
+            background: linear-gradient(45deg, #ff6b9d, #ff8e53);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(255,107,157,0.4);
+            transition: all 0.3s ease;
+            z-index: 10;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+        
+        .click-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 15px 40px rgba(255,107,157,0.6);
+        }
+        
+        /* Message Page */
+        #message-page {
+            background-image: url('https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=1920');
+            padding: 20px;
+        }
+        
+        .message-card {
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 90vw;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideIn 1s ease-out;
+            position: relative;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .message-card h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 36px;
+            color: #ff6b9d;
+            margin-bottom: 20px;
+        }
+        
+        .message-card p {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #444;
+            margin-bottom: 15px;
+        }
+        
+        .back-btn {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #ff6b9d;
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover {
+            background: #ff8e53;
+            transform: scale(1.05);
+        }
+        
+        .continue-btn {
+            margin-top: 10px;
+            margin-left: 5px;
+            padding: 12px 30px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .continue-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        /* Clue Section in Message Page */
+        .clue-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,107,157,0.1));
+            border-radius: 15px;
+            border-left: 4px solid #ffd700;
+            text-align: left;
+        }
+        
+        .clue-title {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .clue-text {
+            font-size: 14px;
+            color: #555;
+            font-style: italic;
+            line-height: 1.5;
+        }
+        
+        .clue-highlight {
+            color: #e74c3c;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: underline;
+            text-decoration-style: wavy;
+        }
+        
+        .date-reveal {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(231, 76, 60, 0.1);
+            border-radius: 10px;
+            color: #c0392b;
+            font-weight: bold;
+            display: none;
+            border: 2px dashed #e74c3c;
+            font-size: 13px;
+        }
+        
+        .date-reveal.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Confession Page */
+        #confession-page {
+            background-image: url('https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=1920');
+            padding: 20px;
+        }
+        
+        .confession-letter {
+            background: rgba(255,245,245,0.95);
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 90vw;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            transform: rotate(-1deg);
+        }
+        
+        .confession-letter::before {
+            content: '💌';
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 40px;
+        }
+        
+        .confession-letter h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 32px;
+            color: #e74c3c;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .confession-letter p {
+            font-size: 16px;
+            line-height: 1.8;
+            color: #555;
+            margin-bottom: 10px;
+            text-align: justify;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        /* Question Page */
+        #question-page {
+            background-image: url('https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=1920');
+            padding: 20px;
+        }
+        
+        .question-container {
+            background: rgba(255,255,255,0.95);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 90vw;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+        }
+        
+        .question-container h2 {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .answer-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 3px solid #ddd;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+        
+        .answer-input:focus {
+            outline: none;
+            border-color: #ff6b9d;
+        }
+        
+        .submit-btn {
+            padding: 12px 40px;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        
+        .submit-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .error-msg {
+            color: #e74c3c;
+            margin-top: 10px;
+            display: none;
+            font-size: 14px;
+        }
+        
+        /* Final Page - Perfect Fit ASCII Art */
+        #final-page {
+            background: #000;
+            overflow: auto;
+            touch-action: pan-x pan-y pinch-zoom;
+        }
+        
+        .ascii-container {
+            width: 100vw;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 10px 80px 10px;
+            overflow: auto;
+        }
+        
+        #asciiOutput {
+            font-family: 'Courier Prime', monospace;
+            white-space: pre;
+            text-align: center;
+            line-height: 1;
+            letter-spacing: 0;
+            margin: 0 auto;
+            /* Font size will be calculated dynamically */
+        }
+        
+        .ascii-row {
+            display: block;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .loading-text {
+            color: white;
+            font-size: 18px;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .error-text {
+            color: #e74c3c;
+            font-size: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .zoom-hint {
+            position: fixed;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,107,157,0.95);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            z-index: 100;
+            animation: pulse 2s infinite;
+            text-align: center;
+            max-width: 90vw;
+        }
+        
+        .final-controls {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+        }
+        
+        .zoom-controls {
+            position: fixed;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 100;
+        }
+        
+        .zoom-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,107,157,0.9);
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        
+        /* Test Mode Indicator */
+        .test-mode {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: rgba(231, 76, 60, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 15px;
+            font-size: 10px;
+            z-index: 9999;
+            display: none;
+        }
+        
+        .test-mode.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Test Mode Indicator -->
+    <div class="test-mode" id="testMode">
+        🧪 TEST MODE
+    </div>
+
+    <!-- Access Denied Page -->
+    <div class="page active" id="access-denied">
+        <div class="lock-icon">🔒</div>
+        <h1 style="font-size: 24px; margin-bottom: 10px;">Not Yet Available</h1>
+        <p style="font-size: 14px;">This surprise will unlock on <span id="unlockDateDisplay">April 29, 2026</span></p>
+        <p style="margin-top: 15px; font-size: 12px; opacity: 0.7;">Current Date: <span id="currentDate"></span></p>
+    </div>
+
+    <!-- Countdown Page (Happy Birthday) -->
+    <div class="page" id="countdown-page">
+        <div class="falling-gifts" id="giftsContainer"></div>
+        <h1 class="birthday-text">Happy Birthday <span id="birthdayName">Friend</span>!</h1>
+        <div class="countdown-container">
+            <div class="countdown" id="countdown">
+                <div class="time-unit">
+                    <span id="days">00</span>
+                    <label>Days</label>
+                </div>
+                <div class="time-unit">
+                    <span id="hours">00</span>
+                    <label>Hours</label>
+                </div>
+                <div class="time-unit">
+                    <span id="minutes">00</span>
+                    <label>Minutes</label>
+                </div>
+                <div class="time-unit">
+                    <span id="seconds">00</span>
+                    <label>Seconds</label>
+                </div>
+            </div>
+        </div>
+        <button class="click-btn" id="mainButton" onclick="handleMainClick()">Click Me 💝</button>
+    </div>
+
+    <!-- Message Page (First - Before Feb 27) -->
+    <div class="page" id="message-page">
+        <div class="message-card">
+            <h2>For You</h2>
+            <p id="birthdayMessage">Happy Birthday! Wishing you a day filled with love, laughter, and all your favorite things. You mean the world to me!</p>
+            
+            <!-- Clue Section -->
+            <div class="clue-section" id="clueSection">
+                <div class="clue-title">💭 A Secret Hint</div>
+                <div class="clue-text">
+                    "There's something more waiting to be revealed... 
+                    <span class="clue-highlight" onclick="revealDateClue()" title="Click to reveal secret">If only the date was February 27, 2026...</span>"
+                </div>
+                <div class="date-reveal" id="dateReveal">
+                    🔓 Change <code>TARGET_DATE</code> to <strong>'2026-02-27'</strong> in the code!
+                </div>
+            </div>
+            
+            <div class="button-group">
+                <button class="back-btn" onclick="showPage('countdown-page')">← Back</button>
+                <button class="continue-btn" onclick="showPage('question-page')">Continue →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confession Page (After Feb 27, 2026) -->
+    <div class="page" id="confession-page">
+        <div class="confession-letter">
+            <h2>My Confession</h2>
+            <div id="confessionText">
+                <p>I've been wanting to tell you something... Every moment with you feels special. Your smile brightens my darkest days. I think I've fallen for you, completely and hopelessly.</p>
+            </div>
+            <div class="button-group">
+                <button class="back-btn" onclick="showPage('countdown-page')">← Back</button>
+                <button class="continue-btn" onclick="showPage('question-page')">Continue →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Question Page -->
+    <div class="page" id="question-page">
+        <div class="question-container">
+            <h2 id="secretQuestion">What is my nickname for you?</h2>
+            <input type="text" class="answer-input" id="answerInput" placeholder="Type your answer..." autocomplete="off">
+            <button class="submit-btn" onclick="checkAnswer()">Submit Answer</button>
+            <p class="error-msg" id="errorMsg">That's not quite right... Try again!</p>
+            <button class="back-btn" onclick="showPage('countdown-page')" style="margin-top: 15px;">← Back to Start</button>
+        </div>
+    </div>
+
+    <!-- Final Page - Perfect Fit ASCII Art -->
+    <div class="page" id="final-page">
+        <div class="zoom-hint" id="zoomHint">👆 Pinch to zoom in and see the secret!</div>
+        <div class="zoom-controls">
+            <button class="zoom-btn" onclick="zoomIn()">+</button>
+            <button class="zoom-btn" onclick="zoomOut()">−</button>
+        </div>
+        <div class="ascii-container" id="asciiContainer">
+            <div class="loading-text" id="loadingText">Creating your surprise...<br>Please wait</div>
+            <div class="error-text" id="errorText" style="display: none;"></div>
+            <canvas id="asciiCanvas"></canvas>
+            <div id="asciiOutput"></div>
+        </div>
+        <div class="final-controls">
+            <button class="back-btn" onclick="showPage('question-page')" style="padding: 10px 25px; font-size: 14px;">← Back</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // EDIT THESE CONFIGURATIONS
+        // ============================================
+        
+        // TEST MODE - Set to true to bypass date check and test immediately
+        const TEST_MODE = true; // <-- CHANGE TO true TO TEST NOW!
+        
+        // UNLOCK DATE - When the website becomes accessible (April 29, 2026)
+        const UNLOCK_DATE = '2026-04-29'; // <-- CHANGE THIS TO UNLOCK (use YYYY-MM-DD format)
+        
+        // TARGET DATE - When "Click Me" button switches from Message to Confession (Feb 27, 2026)
+        const TARGET_DATE = '2026-02-27'; // <-- CHANGE THIS TO TEST CONFESSION
+        
+        // PERSONALIZATION
+        const BIRTHDAY_NAME = 'April';
+        const SECRET_ANSWER = 'Munni';
+        
+        // BACKGROUND IMAGES
+        const BACKGROUNDS = {
+            countdown: 'https://images.unsplash.com/photo-1530103862676-de3c9da59af7?w=1920',
+            message: 'https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=1920',
+            confession: 'https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=1920',
+            question: 'https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=1920',
+            final: 'https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=1920'
+        };
+        
+        // ============================================
+        // IMPORTANT: REPLACE THIS WITH YOUR FRIEND'S PHOTO URL
+        // ============================================
+        const FRIEND_PHOTO_URL = 'https://static.vecteezy.com/system/resources/thumbnails/005/636/880/small/hand-drawn-polar-bear-hugs-a-little-blue-bear-black-outline-isolated-on-blue-background-vector.jpg';
+        
+        // ASCII CONFIGURATION
+        const ASCII_TEXT = 'I miss you ';
+        
+        // TEXT CONTENT
+        const BIRTHDAY_MESSAGE = 'Happy Birthday! Wishing you a day filled with love, laughter, and all your favorite things. You mean the world to me!';
+        const CONFESSION_TEXT = 'I\'ve been wanting to tell you something... Every moment with you feels special. Your smile brightens my darkest days. I think I\'ve fallen for you, completely and hopelessly.';
+        const SECRET_QUESTION = 'What is my nickname for you?';
+        
+        // ============================================
+        // DON'T EDIT BELOW THIS LINE
+        // ============================================
+        
+        const CONFIG = {
+            unlockDate: new Date(UNLOCK_DATE + 'T00:00:00'),
+            targetDate: new Date(TARGET_DATE + 'T00:00:00'),
+            name: BIRTHDAY_NAME,
+            backgrounds: BACKGROUNDS,
+            message: BIRTHDAY_MESSAGE,
+            confession: CONFESSION_TEXT,
+            question: SECRET_QUESTION,
+            correctAnswer: SECRET_ANSWER
+        };
+
+        let currentZoom = 1;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('currentDate').textContent = new Date().toLocaleDateString();
+            document.getElementById('unlockDateDisplay').textContent = new Date(UNLOCK_DATE).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            checkAccessDate();
+        });
+
+        function checkAccessDate() {
+            if (TEST_MODE) {
+                document.getElementById('testMode').classList.add('active');
+                unlockWebsite();
+                return;
+            }
+            
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const unlock = new Date(CONFIG.unlockDate.getFullYear(), CONFIG.unlockDate.getMonth(), CONFIG.unlockDate.getDate());
+            
+            if (today >= unlock) {
+                unlockWebsite();
+            }
+        }
+
+        function unlockWebsite() {
+            showPage('countdown-page');
+            initCountdown();
+            createFallingGifts();
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            
+            if (pageId === 'final-page') {
+                currentZoom = 1;
+                setTimeout(generateASCIIArt, 100);
+            }
+        }
+
+        function handleMainClick() {
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            const target = new Date(CONFIG.targetDate.getFullYear(), CONFIG.targetDate.getMonth(), CONFIG.targetDate.getDate());
+            
+            if (today >= target) {
+                showPage('confession-page');
+            } else {
+                showPage('message-page');
+            }
+        }
+
+        function revealDateClue() {
+            document.getElementById('dateReveal').classList.add('show');
+        }
+
+        // Zoom functions
+        function zoomIn() {
+            currentZoom = Math.min(currentZoom + 0.5, 5);
+            applyZoom();
+        }
+
+        function zoomOut() {
+            currentZoom = Math.max(currentZoom - 0.5, 0.5);
+            applyZoom();
+        }
+
+        function applyZoom() {
+            const output = document.getElementById('asciiOutput');
+            output.style.transform = `scale(${currentZoom})`;
+        }
+
+        // Touch zoom handling
+        let initialDistance = 0;
+        let initialZoom = 1;
+
+        document.addEventListener('touchstart', function(e) {
+            if (e.touches.length === 2) {
+                initialDistance = Math.hypot(
+                    e.touches[0].pageX - e.touches[1].pageX,
+                    e.touches[0].pageY - e.touches[1].pageY
+                );
+                initialZoom = currentZoom;
+            }
+        });
+
+        document.addEventListener('touchmove', function(e) {
+            if (e.touches.length === 2) {
+                e.preventDefault();
+                const currentDistance = Math.hypot(
+                    e.touches[0].pageX - e.touches[1].pageX,
+                    e.touches[0].pageY - e.touches[1].pageY
+                );
+                currentZoom = Math.min(Math.max(
+                    initialZoom * (currentDistance / initialDistance),
+                    0.5
+                ), 5);
+                applyZoom();
+            }
+        });
+
+        // ============================================
+        // PERFECT FIT ASCII ART GENERATOR
+        // ============================================
+        function generateASCIIArt() {
+            const canvas = document.getElementById('asciiCanvas');
+            const ctx = canvas.getContext('2d');
+            const output = document.getElementById('asciiOutput');
+            const loadingText = document.getElementById('loadingText');
+            const errorText = document.getElementById('errorText');
+            const container = document.getElementById('asciiContainer');
+            
+            output.innerHTML = '';
+            errorText.style.display = 'none';
+            loadingText.style.display = 'block';
+            loadingText.innerHTML = 'Creating your surprise...<br>Please wait';
+            
+            const img = new Image();
+            img.crossOrigin = "Anonymous";
+            
+            img.onload = function() {
+                try {
+                    console.log('Image loaded:', img.width, 'x', img.height);
+                    
+                    // Get available space (minus padding for buttons/hints)
+                    const availableWidth = window.innerWidth - 20; // 10px padding each side
+                    const availableHeight = window.innerHeight - 140; // Space for top hint and bottom button
+                    
+                    // Calculate grid size to fit perfectly
+                    // We want the image to fill the available space without gaps
+                    const targetRows = 80; // Fixed number of rows for consistency
+                    const aspectRatio = img.height / img.width;
+                    const targetCols = Math.floor(targetRows / aspectRatio);
+                    
+                    canvas.width = targetCols;
+                    canvas.height = targetRows;
+                    
+                    console.log('Grid:', targetCols, 'x', targetRows);
+                    
+                    // Draw image to fill canvas
+                    ctx.drawImage(img, 0, 0, targetCols, targetRows);
+                    
+                    // Get pixel data
+                    const imageData = ctx.getImageData(0, 0, targetCols, targetRows);
+                    const pixels = imageData.data;
+                    
+                    // Generate ASCII with colors
+                    let html = '';
+                    const text = ASCII_TEXT;
+                    let textIndex = 0;
+                    
+                    for (let y = 0; y < targetRows; y++) {
+                        let rowHtml = '';
+                        for (let x = 0; x < targetCols; x++) {
+                            const i = (y * targetCols + x) * 4;
+                            const r = pixels[i];
+                            const g = pixels[i + 1];
+                            const b = pixels[i + 2];
+                            
+                            const char = text[textIndex % text.length];
+                            textIndex++;
+                            
+                            const color = `rgb(${r},${g},${b})`;
+                            rowHtml += `<span style="color:${color}">${char}</span>`;
+                        }
+                        html += `<div class="ascii-row">${rowHtml}</div>`;
+                    }
+                    
+                    // Display result
+                    loadingText.style.display = 'none';
+                    output.innerHTML = html;
+                    
+                    // Calculate perfect font size to fit available space
+                    const charWidth = availableWidth / targetCols;
+                    const charHeight = availableHeight / targetRows;
+                    const fontSize = Math.min(charWidth, charHeight);
+                    
+                    output.style.fontSize = fontSize + 'px';
+                    output.style.lineHeight = fontSize + 'px';
+                    
+                    console.log('Font size:', fontSize, 'px');
+                    console.log('ASCII generated - fits perfectly!');
+                    
+                } catch (err) {
+                    console.error('Error:', err);
+                    loadingText.style.display = 'none';
+                    errorText.style.display = 'block';
+                    errorText.textContent = 'Error: ' + err.message;
+                }
+            };
+            
+            img.onerror = function() {
+                console.error('Failed to load image');
+                loadingText.style.display = 'none';
+                errorText.style.display = 'block';
+                errorText.textContent = 'Could not load image. Check URL.';
+            };
+            
+            img.src = FRIEND_PHOTO_URL + '?t=' + Date.now();
+        }
+
+        function initCountdown() {
+            function updateCountdown() {
+                const now = new Date();
+                const diff = CONFIG.targetDate - now;
+                
+                if (diff <= 0) {
+                    document.getElementById('days').textContent = '00';
+                    document.getElementById('hours').textContent = '00';
+                    document.getElementById('minutes').textContent = '00';
+                    document.getElementById('seconds').textContent = '00';
+                    return;
+                }
+                
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                
+                document.getElementById('days').textContent = String(days).padStart(2, '0');
+                document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+                document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+            }
+            
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+        }
+
+        function createFallingGifts() {
+            const container = document.getElementById('giftsContainer');
+            const gifts = ['🎁', '🎀', '🎉', '🎊', '🎈', '💖', '✨', '🌟'];
+            
+            setInterval(() => {
+                const gift = document.createElement('div');
+                gift.className = 'gift';
+                gift.textContent = gifts[Math.floor(Math.random() * gifts.length)];
+                gift.style.left = Math.random() * 100 + '%';
+                gift.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                gift.style.fontSize = (Math.random() * 15 + 15) + 'px';
+                container.appendChild(gift);
+                
+                setTimeout(() => gift.remove(), 5000);
+            }, 300);
+        }
+
+        function checkAnswer() {
+            const input = document.getElementById('answerInput').value.trim().toLowerCase();
+            const correct = CONFIG.correctAnswer.toLowerCase();
+            
+            if (input === correct) {
+                showPage('final-page');
+                document.getElementById('errorMsg').style.display = 'none';
+            } else {
+                document.getElementById('errorMsg').style.display = 'block';
+                setTimeout(() => {
+                    document.getElementById('errorMsg').style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // Apply configurations
+        document.getElementById('birthdayName').textContent = CONFIG.name;
+        document.getElementById('birthdayMessage').textContent = CONFIG.message;
+        document.getElementById('confessionText').innerHTML = `<p>${CONFIG.confession}</p>`;
+        document.getElementById('secretQuestion').textContent = CONFIG.question;
+        
+        document.getElementById('countdown-page').style.backgroundImage = `url(${CONFIG.backgrounds.countdown})`;
+        document.getElementById('message-page').style.backgroundImage = `url(${CONFIG.backgrounds.message})`;
+        document.getElementById('confession-page').style.backgroundImage = `url(${CONFIG.backgrounds.confession})`;
+        document.getElementById('question-page').style.backgroundImage = `url(${CONFIG.backgrounds.question})`;
+
+        // Enter key support
+        document.getElementById('answerInput')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') checkAnswer();
+        });
+    </script>
+</body>
+</html>
